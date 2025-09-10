@@ -15,24 +15,30 @@ function createWindow() {
     show: false,
     alwaysOnTop: true,
     webPreferences: {
-      nodeIntegration: false,
-      contextIsolation: true
+      nodeIntegration: true,
+      contextIsolation: false
     }
   });
 
-  if (process.env.NODE_ENV === "development") {
-    win.loadURL("http://localhost:5173");
-  } else {
-    win.loadFile("dist/index.html");
-  }
+  win.loadFile("index.html");
+
+  // ❌ Prevent actual close, just hide
+  win.on("close", (e) => {
+    e.preventDefault();
+    win.hide();
+  });
 }
 
 app.whenReady().then(() => {
   createWindow();
 
-  // ✅ Hotkey F2
-  globalShortcut.register('F2', () => {
-    if (win.isVisible()) {
+  // ✅ Hotkey F2 toggle
+  globalShortcut.register("F2", () => {
+    if (!win || win.isDestroyed()) {
+      createWindow();
+      win.show();
+      win.focus();
+    } else if (win.isVisible()) {
       win.hide();
     } else {
       win.show();
@@ -40,24 +46,30 @@ app.whenReady().then(() => {
     }
   });
 
+  // ✅ Ignore old clipboard
+  lastText = clipboard.readText();
+  console.log("🚀 Server started. Ignoring current clipboard content.");
+
   // ✅ Clipboard watcher
   clipboardInterval = setInterval(() => {
     const text = clipboard.readText();
     if (text && text !== lastText) {
       lastText = text;
       console.log("📋 Clipboard Text:", text);
+
+      if (win && !win.isDestroyed()) {
+        win.webContents.send("clipboard-update", text);
+      }
     }
   }, 1000);
 });
 
-app.on('will-quit', () => {
+app.on("will-quit", () => {
   globalShortcut.unregisterAll();
 
-  // ✅ Clipboard watcher stop + reset text
   if (clipboardInterval) {
     clearInterval(clipboardInterval);
     clipboardInterval = null;
-    lastText = ""; // 🟢 Reset karega, taake next run pe purana text na dikhe
-    console.log("❌ Clipboard watcher stopped and reset.");
+    console.log("❌ Clipboard watcher stopped.");
   }
 });

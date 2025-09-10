@@ -1,12 +1,38 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <meta charset="utf-8" />
-  <title>React+vite</title>
+  <meta charset="UTF-8">
+  <title>Clipboard Watcher</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #00ffcc;
+    }
+    h2 {
+      color: #ffcc00;
+    }
+    #clipboard {
+      margin-top: 20px;
+      padding: 10px;
+      border: 1px solid #444;
+      background: #2a2a2a;
+      min-height: 50px;
+    }
+  </style>
 </head>
 <body>
-  <h1>Asadullah</h1>
-  <p>My name is khan</p>
-  <h2>dcnsnsdj</h2>
+  <h2>📋 Latest Clipboard Text</h2>
+  <div id="clipboard">No text copied yet...</div>
+
+  <script>
+    const { ipcRenderer } = require('electron');
+
+    // Renderer clipboard update listener
+    ipcRenderer.on('clipboard-update', (event, text) => {
+      document.getElementById('clipboard').innerText = text || "No text copied yet...";
+    });
+  </script>
 </body>
 </html>
