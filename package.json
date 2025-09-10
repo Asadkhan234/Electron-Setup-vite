@@ -1,0 +1,45 @@
+{
+  "name": "my-electron-app",
+  "version": "1.0.0",
+  "main": "Electron/main.js",
+  "scripts": {
+    "react:start": "vite",
+    "react:build": "vite build",
+    "electron:start": "cross-env NODE_ENV=development concurrently \"npm run react:start\" \"wait-on http://localhost:5173 && electron .\"",
+    "electron:build": "npm run react:build && electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0",
+    "concurrently": "^8.0.0",
+    "wait-on": "^7.0.0",
+    "cross-env": "^7.0.0"
+  },
+  "build": {
+  "appId": "com.myapp.desktop",
+  "productName": "MyElectronApp",
+  "directories": {
+    "buildResources": "assets",
+    "output": "release"
+  },
+  "files": [
+    "dist/**/*",
+    "Electron/**/*"
+  ],
+  "extraMetadata": {
+    "main": "Electron/main.js"
+  },
+  "win": {
+    "target": "nsis"
+  },
+  "mac": {
+    "target": "dmg"
+  },
+  "linux": {
+    "target": "AppImage"
+  }
+}
+
+}
+
+
